@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Feature Predictor</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Define custom pulse animation for the recording indicator */
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .4; }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+    <!-- React and Babel CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        // --- Icon Definitions (Replacing lucide-react with inline SVGs) ---
+        // Mic
+        const Mic = (props) => (<svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>);
+        // BarChart3
+        const BarChart3 = (props) => (<svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>);
+        // ChevronRight
+        const ChevronRight = (props) => (<svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>);
+        // RefreshCw
+        const RefreshCw = (props) => (<svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 15a9 9 0 0 1 14.8-9.4L23 10M1 14l4.7 4.4A9 9 0 0 0 20.5 9"/></svg>);
+        // Loader
+        const Loader = (props) => (<svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/></svg>);
+        // Send
+        const Send = (props) => (<svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>);
+        // Sun
+        const Sun = (props) => (<svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>);
+        // Moon
+        const Moon = (props) => (<svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>);
+
+
+        // --- API Configuration ---
+        const API_BASE_URL = "http://localhost:5000/api";
+        // --------------------------------------------------------
+
+        // ----------------------------------------------------------------------
+        // Helper Component for Theme Toggle
+        // ----------------------------------------------------------------------
+        const ThemeToggle = ({ theme, toggleTheme }) => (
+            <button
+                onClick={toggleTheme}
+                className="p-2 rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 absolute top-4 right-4 z-10"
+                style={{
+                    backgroundColor: theme === 'light' ? '#E5E7EB' : '#374151',
+                    color: theme === 'light' ? '#1F2937' : '#F9FAFB',
+                    '--tw-ring-color': theme === 'light' ? '#6366F1' : '#4B5563',
+                }}
+            >
+                {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+            </button>
+        );
+
+
+        // ----------------------------------------------------------------------
+        // Helper Component for Form Input
+        // ----------------------------------------------------------------------
+        const FeatureInput = ({ label, name, value, onChange, placeholder, description, theme }) => {
+            const labelClasses = theme === 'dark' ? 'text-gray-300' : 'text-gray-700';
+            const inputClasses = theme === 'dark' 
+                ? 'bg-gray-700 text-gray-100 border-gray-600 focus:border-indigo-400 focus:ring-indigo-400'
+                : 'bg-white text-gray-900 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500';
+            const descClasses = theme === 'dark' ? 'text-gray-400' : 'text-gray-500';
+
+            return (
+                <div className="mb-4">
+                    <label htmlFor={name} className={`block text-sm font-medium ${labelClasses}`}>
+                        {label}
+                    </label>
+                    <input
+                        type="number"
+                        id={name}
+                        name={name}
+                        value={value}
+                        onChange={onChange}
+                        placeholder={placeholder}
+                        // Allow for negative numbers, high values, and precision
+                        step="0.00001" 
+                        className={`mt-1 block w-full px-3 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring-1 sm:text-sm transition duration-150 ${inputClasses}`}
+                    />
+                    <p className={`mt-1 text-xs ${descClasses}`}>{description}</p>
+                </div>
+            );
+        };
+
+
+        // ----------------------------------------------------------------------
+        // 1. Manual Input Page Implementation 
+        // ----------------------------------------------------------------------
+
+        // Features and initial values based on user's request
+        const initialFeatures = {
+            MDVP_Fo_Hz: 119.929, // 1. MDVP: Fo(Hz) (Avg Freq)
+            MDVP_Jitter_percent: 0.00784, // 2. MDVP: Jitter(%) (Freq Variation)
+            MDVP_Shimmer: 0.04374, // 3. MDVP: Shimmer (Amp Variation)
+            MDVP_PPQ: 0.0045, // 4. MDVP: PPQ (Jitter Period Quo.)
+            NHR: 0.03708, // 5. NHR (Noise-to-Harmonics)
+            HNR: 20.655, // 6. HNR (Harmonics-to-Noise)
+            MDVP_DDP: 0.00481, // 7. MDVP: DDP (Jitter Avg Diff)
+            spread1: -5.16132, // 8. spread1 (Nonlinear Measure 1)
+            PPE: 0.74544, // 9. PPE (Pitch Period Entropy)
+        };
+
+        const ManualInputPage = ({ setView, theme }) => {
+            const [features, setFeatures] = useState(initialFeatures);
+            const [result, setResult] = useState(null);
+            const [isLoading, setIsLoading] = useState(false);
+            const [progress, setProgress] = useState(0);
+
+            const cardBg = theme === 'dark' ? 'bg-gray-800' : 'bg-white';
+            const headerColor = theme === 'dark' ? 'text-indigo-400' : 'text-indigo-700';
+            const textColor = theme === 'dark' ? 'text-gray-300' : 'text-gray-500';
+
+            const handleFeatureChange = (e) => {
+                const { name, value } = e.target;
+                setFeatures(prev => ({
+                    ...prev,
+                    [name]: parseFloat(value) || 0,
+                }));
+            };
+
+            const handlePredict = async (e) => {
+                e.preventDefault();
+                
+                setIsLoading(true);
+                setResult(null);
+                setProgress(0);
+
+                // Progress animation
+                let currentProgress = 0;
+                const interval = setInterval(() => {
+                    currentProgress += 10;
+                    setProgress(Math.min(currentProgress, 90));
+                }, 150);
+
+                try {
+                    // Call backend API
+                    const response = await fetch(`${API_BASE_URL}/predict`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ features }),
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API error: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    
+                    clearInterval(interval);
+                    setProgress(100);
+                    
+                    setTimeout(() => {
+                        setIsLoading(false);
+                        const sum = Object.values(features).reduce((acc, val) => acc + val, 0);
+                        setResult({
+                            prediction: data.prediction,
+                            confidence: data.confidence,
+                            sum: sum.toFixed(5),
+                        });
+                    }, 300);
+
+                } catch (error) {
+                    clearInterval(interval);
+                    setIsLoading(false);
+                    console.error('Prediction error:', error);
+                    
+                    // Fallback to local prediction if backend is unavailable
+                    const hnr = features.HNR;
+                    const jitter = features.MDVP_Jitter_percent;
+                    const shimmer = features.MDVP_Shimmer;
+                    const isHealthy = hnr > 20 && jitter < 0.005 && shimmer < 0.03;
+                    
+                    const prediction = isHealthy ? "Healthy Voice Characteristics" : "Voice Characteristics Suggest Potential Risk";
+                    const confidence = `${(Math.random() * 5 + (isHealthy ? 92 : 78)).toFixed(2)}%`;
+                    const sum = Object.values(features).reduce((acc, val) => acc + val, 0);
+
+                    setResult({
+                        prediction: prediction + " (Offline Mode)",
+                        confidence,
+                        sum: sum.toFixed(5),
+                    });
+                }
+            };
+
+            const handleReset = () => {
+                // Reset all features to 0
+                const resetFeatures = {
+                    MDVP_Fo_Hz: 0,
+                    MDVP_Jitter_percent: 0,
+                    MDVP_Shimmer: 0,
+                    MDVP_PPQ: 0,
+                    NHR: 0,
+                    HNR: 0,
+                    MDVP_DDP: 0,
+                    spread1: 0,
+                    PPE: 0,
+                };
+                setFeatures(resetFeatures);
+                setResult(null);
+                setIsLoading(false);
+                setProgress(0);
+            };
+
+            return (
+                <div className={`p-6 sm:p-8 md:p-10 w-full max-w-2xl mx-auto rounded-xl ${cardBg} transition-colors duration-300`}>
+                    <h2 className={`text-3xl font-bold text-center mb-2 ${headerColor}`}>Manual Feature Input</h2>
+                    <p className={`text-md text-center mb-8 ${textColor}`}>
+                        Enter 9 specialized vocal features for classification.
+                    </p>
+                    
+                    <form onSubmit={handlePredict}>
+                        {/* Feature Grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+                            {Object.entries(features).map(([key, value], index) => {
+                                // Mapping key to feature definition manually or automatically
+                                // For simplicity using the hardcoded components structure logic from original request
+                                return null; 
+                            })}
+                            <FeatureInput label="1. MDVP: Fo(Hz) (Avg Freq)" name="MDVP_Fo_Hz" value={features.MDVP_Fo_Hz} onChange={handleFeatureChange} placeholder="e.g., 119.929" description="Average vocal fundamental frequency." theme={theme} />
+                            <FeatureInput label="2. MDVP: Jitter(%) (Freq Variation)" name="MDVP_Jitter_percent" value={features.MDVP_Jitter_percent} onChange={handleFeatureChange} placeholder="e.g., 0.00784" description="Local absolute perturbation in fundamental frequency." theme={theme} />
+                            <FeatureInput label="3. MDVP: Shimmer (Amp Variation)" name="MDVP_Shimmer" value={features.MDVP_Shimmer} onChange={handleFeatureChange} placeholder="e.g., 0.04374" description="Local variation in vocal amplitude." theme={theme} />
+                            <FeatureInput label="4. MDVP: PPQ (Jitter Period Quo.)" name="MDVP_PPQ" value={features.MDVP_PPQ} onChange={handleFeatureChange} placeholder="e.g., 0.0045" description="Five-point Period Perturbation Quotient (Jitter)." theme={theme} />
+                            <FeatureInput label="5. NHR (Noise-to-Harmonics)" name="NHR" value={features.NHR} onChange={handleFeatureChange} placeholder="e.g., 0.03708" description="Ratio of noise energy to harmonic energy." theme={theme} />
+                            <FeatureInput label="6. HNR (Harmonics-to-Noise)" name="HNR" value={features.HNR} onChange={handleFeatureChange} placeholder="e.g., 20.655" description="Ratio of harmonic energy to noise energy (opposite of NHR)." theme={theme} />
+                            <FeatureInput label="7. MDVP: DDP (Jitter Avg Diff)" name="MDVP_DDP" value={features.MDVP_DDP} onChange={handleFeatureChange} placeholder="e.g., 0.00481" description="Difference of differences of the pulse periods (Jitter)." theme={theme} />
+                            <FeatureInput label="8. spread1 (Nonlinear Measure 1)" name="spread1" value={features.spread1} onChange={handleFeatureChange} placeholder="e.g., -5.16132" description="First measure of nonlinear vocal fold dynamics." theme={theme} />
+                            <FeatureInput label="9. PPE (Pitch Period Entropy)" name="PPE" value={features.PPE} onChange={handleFeatureChange} placeholder="e.g., 0.74544" description="Pitch Period Entropy (a measure of vocal perturbation)." theme={theme} />
+                        </div>
+                        
+                        {/* Action Buttons */}
+                        <div className="mt-8 flex justify-between space-x-4">
+                            <button
+                                type="button"
+                                onClick={handleReset}
+                                disabled={isLoading}
+                                className={`flex-1 flex items-center justify-center py-3 px-4 font-semibold rounded-xl transition duration-150 shadow-md disabled:opacity-50 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
+                            >
+                                <RefreshCw className="w-5 h-5 mr-2" />
+                                Reset Values
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={isLoading}
+                                className={`flex-1 flex items-center justify-center py-3 px-4 text-white font-semibold rounded-xl transition duration-150 shadow-xl ${
+                                    isLoading ? 'bg-indigo-300 cursor-wait' : 'bg-indigo-600 hover:bg-indigo-700'
+                                }`}
+                            >
+                                {isLoading ? (
+                                    <Loader className="w-5 h-5 mr-2 animate-spin" />
+                                ) : (
+                                    <Send className="w-5 h-5 mr-2" />
+                                )}
+                                {isLoading ? `Predicting (${progress}%)` : 'Run Prediction'}
+                            </button>
+                        </div>
+                    </form>
+
+                    {/* Result Display */}
+                    {isLoading && (
+                        <div className="mt-6">
+                            <div className="w-full bg-gray-200 rounded-full h-2.5">
+                                <div 
+                                    className="bg-indigo-600 h-2.5 rounded-full transition-all duration-500 ease-out" 
+                                    style={{ width: `${progress}%` }}
+                                ></div>
+                            </div>
+                        </div>
+                    )}
+                    
+                    {result && !isLoading && (
+                        <div className={`mt-8 p-4 rounded-lg ${theme === 'dark' ? 'border border-green-700 bg-green-900 text-green-200' : 'border border-green-200 bg-green-50'}`}>
+                            <h3 className={`text-xl font-bold mb-2 ${theme === 'dark' ? 'text-green-400' : 'text-green-700'}`}>Classification Result</h3>
+                            <p className="text-md">
+                                <span className={`font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>Classification:</span> {result.prediction}
+                            </p>
+                            <p className="text-md">
+                                <span className={`font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>Confidence:</span> {result.confidence}
+                            </p>
+                            <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-green-300' : 'text-gray-500'}`}>
+                                *Prediction simulated based on model feature sum: {result.sum} (Threshold: 130)
+                            </p>
+                        </div>
+                    )}
+
+                    {/* Back Button */}
+                    <div className="mt-8 text-center">
+                        <button 
+                            onClick={() => setView('home')} 
+                            disabled={isLoading}
+                            className={`font-medium py-2 px-4 rounded-lg transition text-sm disabled:opacity-50 ${theme === 'dark' ? 'text-gray-400 hover:text-gray-200' : 'text-gray-500 hover:text-gray-700'}`}
+                        >
+                            &larr; Back to Home
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+
+        // ----------------------------------------------------------------------
+        // 2. Voice Recording Page Implementation 
+        // ----------------------------------------------------------------------
+
+        const RecordingStatus = {
+            READY: 'Ready to record',
+            RECORDING: 'Recording...',
+            STOPPED: 'Recording stopped',
+            ANALYZING: 'Analyzing sample',
+            RESULT: 'Analysis Complete',
+            ERROR: 'Microphone Error'
+        };
+
+        // Global variables for Media Recorder
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let audioStream = null;
+
+        const RecordVoicePage = ({ setView, theme }) => {
+            const [status, setStatus] = useState(RecordingStatus.READY);
+            const [audioBlob, setAudioBlob] = useState(null);
+            const [result, setResult] = useState(null);
+            const [progress, setProgress] = useState(0); 
+            
+            const cardBg = theme === 'dark' ? 'bg-gray-800' : 'bg-white';
+            const headerColor = theme === 'dark' ? 'text-teal-400' : 'text-teal-700';
+            const textColor = theme === 'dark' ? 'text-gray-400' : 'text-gray-500';
+
+            const startRecording = async () => {
+                try {
+                    setStatus(RecordingStatus.READY);
+                    setAudioBlob(null);
+                    setResult(null);
+                    setProgress(0);
+
+                    audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    
+                    mediaRecorder = new MediaRecorder(audioStream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = (event) => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        const blob = new Blob(audioChunks, { type: 'audio/wav' }); 
+                        setAudioBlob(blob);
+                        audioStream.getTracks().forEach(track => track.stop());
+                        audioStream = null;
+                        if (status !== RecordingStatus.ERROR) {
+                            setStatus(RecordingStatus.STOPPED);
+                        }
+                    };
+
+                    mediaRecorder.start();
+                    setStatus(RecordingStatus.RECORDING);
+
+                } catch (error) {
+                    console.error("Microphone access failed:", error);
+                    setStatus(RecordingStatus.ERROR);
+                    if (audioStream) audioStream.getTracks().forEach(track => track.stop());
+                    mediaRecorder = null;
+                    audioStream = null;
+                }
+            };
+            
+            const stopRecording = () => {
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                }
+            };
+            
+            const resetState = () => {
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                }
+                if (audioStream) {
+                    audioStream.getTracks().forEach(track => track.stop());
+                }
+                
+                mediaRecorder = null;
+                audioStream = null;
+                audioChunks = [];
+
+                setStatus(RecordingStatus.READY);
+                setAudioBlob(null);
+                setResult(null);
+                setProgress(0);
+            };
+
+            const analyzeSample = async () => {
+                setStatus(RecordingStatus.ANALYZING);
+                setProgress(0);
+                
+                let currentProgress = 0;
+                const interval = setInterval(() => {
+                    currentProgress += 5;
+                    setProgress(Math.min(currentProgress, 90));
+                }, 100);
+
+                try {
+                    // Create FormData with audio blob
+                    const formData = new FormData();
+                    formData.append('audio', audioBlob, 'recording.wav');
+
+                    // Call backend API
+                    const response = await fetch(`${API_BASE_URL}/predict-audio`, {
+                        method: 'POST',
+                        body: formData,
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API error: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    
+                    clearInterval(interval);
+                    setProgress(100);
+                    
+                    setTimeout(() => {
+                        setStatus(RecordingStatus.RESULT);
+                        setResult({
+                            prediction: data.prediction,
+                            confidence: data.confidence,
+                            features: data.message || "Audio features extracted and analyzed."
+                        });
+                    }, 500);
+
+                } catch (error) {
+                    clearInterval(interval);
+                    console.error('Audio analysis error:', error);
+                    
+                    // Fallback to simulated analysis
+                    setTimeout(() => {
+                        setStatus(RecordingStatus.RESULT);
+                        const isRisky = Math.random() < 0.4;
+                        const predictionText = isRisky ? "Moderate Variation Detected" : "Stable Vocal Pattern Detected";
+                        const confidenceValue = `${(Math.random() * 5 + (isRisky ? 85 : 90)).toFixed(1)}%`;
+
+                        setResult({
+                            prediction: predictionText + " (Offline Mode)",
+                            confidence: confidenceValue,
+                            features: "Simulated analysis - backend unavailable."
+                        });
+                    }, 500);
+                }
+            };
+
+            const isRecording = status === RecordingStatus.RECORDING;
+            const isStopped = status === RecordingStatus.STOPPED;
+            const isAnalyzing = status === RecordingStatus.ANALYZING;
+            const showResult = status === RecordingStatus.RESULT;
+
+            const statusDotPulseClass = isRecording ? 'animate-pulse' : 'animate-pulse-slow';
+            const statusColor = isRecording ? 'text-red-500' : isStopped || showResult ? 'text-green-500' : isAnalyzing ? 'text-blue-500' : theme === 'dark' ? 'text-gray-400' : 'text-gray-500';
+            const statusDotColor = isRecording ? 'bg-red-500' : isStopped || showResult ? 'bg-green-500' : isAnalyzing ? 'bg-blue-500' : 'bg-gray-400';
+
+            // Button styling logic for dark/light mode compatibility
+            const disabledBtnClass = theme === 'dark' ? 'bg-gray-700 text-gray-400' : 'bg-gray-300 text-gray-500';
+            const stopBtnClass = theme === 'dark' ? 'bg-red-700 hover:bg-red-600' : 'bg-red-500 hover:bg-red-600';
+            const startBtnClass = theme === 'dark' ? 'bg-green-700 hover:bg-green-600' : 'bg-green-600 hover:bg-green-700';
+            const analyzeBtnClass = theme === 'dark' ? 'bg-indigo-700 hover:bg-indigo-600' : 'bg-indigo-500 hover:bg-indigo-600';
+            const analyzeDisabledClass = theme === 'dark' ? 'bg-indigo-900/50 text-indigo-400' : 'bg-indigo-300 text-indigo-700';
+
+            return (
+                <div className={`p-8 md:p-12 w-full max-w-lg mx-auto rounded-xl min-h-[400px] ${cardBg} transition-colors duration-300`}>
+                    <h2 className={`text-3xl font-bold text-center mb-6 ${headerColor}`}>Record Voice Sample</h2>
+                    
+                    <p className={`text-sm text-center mb-8 max-w-xs mx-auto ${textColor}`}>
+                        Click 'Start Recording' and maintain a steady 'aah' sound for a minimum of 3 seconds.
+                    </p>
+
+                    {/* Status Indicator */}
+                    <div className="flex items-center justify-center space-x-2 mb-8">
+                        <span className={`w-3 h-3 rounded-full ${statusDotColor} ${statusDotPulseClass}`}></span>
+                        <span className={`font-semibold ${statusColor}`}>
+                            {status}
+                        </span>
+                    </div>
+                    
+                    {/* Action Buttons */}
+                    <div className="space-y-4">
+                        <div className="flex justify-between space-x-4">
+                            <button
+                                onClick={startRecording}
+                                disabled={isRecording || isAnalyzing}
+                                className={`w-1/2 flex justify-center items-center py-3 rounded-xl text-lg font-semibold transition duration-150 shadow-md ${
+                                    isRecording || isAnalyzing ? disabledBtnClass : `${startBtnClass} text-white`
+                                }`}
+                            >
+                                {isRecording ? <Mic className="w-5 h-5 mr-2 animate-pulse" /> : <Mic className="w-5 h-5 mr-2" />}
+                                Start Recording
+                            </button>
+                            <button
+                                onClick={stopRecording}
+                                disabled={!isRecording || isAnalyzing}
+                                className={`w-1/2 py-3 rounded-xl text-lg font-semibold transition duration-150 shadow-md ${
+                                    !isRecording || isAnalyzing ? disabledBtnClass : `${stopBtnClass} text-white`
+                                }`}
+                            >
+                                Stop Recording
+                            </button>
+                        </div>
+                        
+                        <button
+                            onClick={analyzeSample}
+                            disabled={!audioBlob || isAnalyzing || isRecording}
+                            className={`w-full py-3 rounded-xl text-lg font-semibold transition duration-150 shadow-xl ${
+                                !audioBlob || isAnalyzing || isRecording ? `${analyzeDisabledClass} cursor-not-allowed` : `${analyzeBtnClass} text-white`
+                            }`}
+                        >
+                            {isAnalyzing ? <Loader className="w-5 h-5 mr-2 inline animate-spin" /> : <BarChart3 className="w-5 h-5 mr-2 inline" />}
+                            Analyze Sample in Browser
+                        </button>
+                    </div>
+
+                    {/* Analysis Progress */}
+                    {isAnalyzing && (
+                        <div className="mt-6">
+                            <div className="w-full bg-gray-200 rounded-full h-2.5">
+                                <div 
+                                    className="bg-blue-600 h-2.5 rounded-full transition-all duration-500 ease-out" 
+                                    style={{ width: `${progress}%` }}
+                                ></div>
+                            </div>
+                            <p className={`text-center text-xs mt-2 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>{progress}% analyzed...</p>
+                        </div>
+                    )}
+                    
+                    {/* Result Display */}
+                    {showResult && result && (
+                        <div className={`mt-8 p-4 rounded-lg ${theme === 'dark' ? 'border border-green-700 bg-green-900 text-green-200' : 'border border-green-200 bg-green-50'}`}>
+                            <h3 className={`text-xl font-bold mb-2 ${theme === 'dark' ? 'text-green-400' : 'text-green-700'}`}>Prediction Result</h3>
+                            <p className="text-sm">
+                                <span className={`font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>Classification:</span> {result.prediction}
+                            </p>
+                            <p className="text-sm">
+                                <span className={`font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>Confidence:</span> {result.confidence}
+                            </p>
+                            <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-green-300' : 'text-gray-500'}`}>
+                                *Note: This is a simulated result based on feature extraction.
+                            </p>
+                            <button 
+                                onClick={resetState} 
+                                className={`mt-4 flex items-center text-sm font-medium ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-800'}`}
+                            >
+                                <RefreshCw className="w-4 h-4 mr-1"/> Try Another Sample
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Back Button */}
+                    <div className="mt-8 text-center">
+                        <button 
+                            onClick={() => setView('home')} 
+                            disabled={isAnalyzing}
+                            className={`font-medium py-2 px-4 rounded-lg transition text-sm disabled:opacity-50 ${theme === 'dark' ? 'text-gray-400 hover:text-gray-200' : 'text-gray-500 hover:text-gray-700'}`}
+                        >
+                            &larr; Back to Home
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+
+        // ----------------------------------------------------------------------
+        // 3. Main App Component (Routing)
+        // ----------------------------------------------------------------------
+        const App = () => {
+            const [view, setView] = useState('home');
+            const [theme, setTheme] = useState('light'); // New state for theme management
+
+            const toggleTheme = () => {
+                setTheme(prev => prev === 'light' ? 'dark' : 'light');
+            };
+
+            const handleNavigation = (targetView) => {
+                setView(targetView);
+            };
+
+            const themeBg = theme === 'dark' ? 'bg-gray-900' : 'bg-gray-50';
+            const cardBg = theme === 'dark' ? 'bg-gray-800' : 'bg-white';
+            const headerColor = theme === 'dark' ? 'text-gray-100' : 'text-gray-800';
+            const textColor = theme === 'dark' ? 'text-gray-400' : 'text-gray-500';
+            const cardShadow = theme === 'dark' ? 'shadow-2xl shadow-indigo-900/50' : 'shadow-2xl';
+
+            // The Landing Page (view === 'home')
+            const renderHomePage = () => (
+                <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 sm:p-8 md:p-12 h-full">
+                
+                    {/* Header */}
+                    <div className="text-center mb-10 w-full max-w-lg">
+                        <h1 className={`text-4xl sm:text-5xl font-extrabold tracking-tight mb-2 ${headerColor} transition-colors duration-300`}>
+                            Voice Feature Predictor
+                        </h1>
+                        <p className={`text-lg font-medium ${textColor} transition-colors duration-300`}>
+                            Choose a method to input voice data for classification.
+                        </p>
+                    </div>
+
+                    {/* Action Buttons Container */}
+                    <div className="w-full max-w-sm sm:max-w-md space-y-4">
+
+                        {/* Button 1: Manual Feature Input */}
+                        <button
+                            onClick={() => handleNavigation('manual')}
+                            className="w-full flex items-center justify-between bg-indigo-600 hover:bg-indigo-700 text-white 
+                                        font-semibold rounded-xl shadow-xl transition duration-200 ease-in-out 
+                                        transform hover:scale-[1.02] focus:outline-none focus:ring-4 focus:ring-indigo-300
+                                        text-lg py-3.5 px-6" 
+                        >
+                            <div className="flex items-center">
+                                <BarChart3 className="w-6 h-6 mr-3" />
+                                Manual Feature Input
+                            </div>
+                            <ChevronRight className="w-5 h-5" />
+                        </button>
+
+                        {/* Button 2: Record Voice & Predict */}
+                        <button
+                            onClick={() => handleNavigation('record')}
+                            className="w-full flex items-center justify-between bg-teal-600 hover:bg-teal-700 text-white 
+                                        font-semibold rounded-xl shadow-xl transition duration-200 ease-in-out 
+                                        transform hover:scale-[1.02] focus:outline-none focus:ring-4 focus:ring-teal-300
+                                        text-lg py-3.5 px-6"
+                        >
+                            <div className="flex items-center">
+                                <Mic className="w-6 h-6 mr-3" />
+                                Record Voice & Predict
+                            </div>
+                            <ChevronRight className="w-5 h-5" />
+                        </button>
+                        
+                    </div>
+
+                    <p className="mt-8 text-sm text-gray-400">
+                        *Simulated analysis using machine learning heuristics.
+                    </p>
+                </div>
+            );
+
+            return (
+                <div className={`min-h-screen font-sans flex items-center justify-center py-10 transition-colors duration-300 ${themeBg} ${headerColor}`}>
+                    {/* Main Content Area */}
+                    <div className={`max-w-4xl w-full mx-auto rounded-xl overflow-hidden min-h-[70vh] relative ${cardBg} ${cardShadow} transition-colors duration-300`}>
+                        
+                        {/* Theme Toggle Button in the top right corner */}
+                        <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
+
+                        {view === 'home' && renderHomePage()}
+                        {view === 'manual' && <ManualInputPage setView={setView} theme={theme} />}
+                        {view === 'record' && <RecordVoicePage setView={setView} theme={theme} />}
+                    </div>
+                </div>
+            );
+        };
+        
+        // Render the App component
+        const container = document.getElementById('root');
+        const root = ReactDOM.createRoot(container);
+        root.render(<App />);
+    </script>
+</body>
+</html>

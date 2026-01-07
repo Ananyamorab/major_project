@@ -1,0 +1,342 @@
+[
+  {
+    "timestamp": "2025-12-01 22:55:09",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-01 22:55:33",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-01 22:55:47",
+    "features": {
+      "MDVP_Fo_Hz": 117,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-02 11:04:39",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-02 11:07:37",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-02 11:12:02",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-02 11:12:06",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-05 09:30:16",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-05 09:32:21",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0069,
+      "NHR": 0.03708,
+      "HNR": 20.64994,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-05 09:34:36",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00745678,
+      "MDVP_Shimmer": 0.04371,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-05 09:34:50",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00745678,
+      "MDVP_Shimmer": 0.04371,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-05 09:45:26",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-05 09:45:43",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03713,
+      "HNR": 19.99996,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-05 10:03:00",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-05 10:03:10",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": 8.098765,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-05 10:04:59",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  },
+  {
+    "timestamp": "2025-12-05 10:08:11",
+    "features": {
+      "MDVP_Fo_Hz": 119.929,
+      "MDVP_Jitter_percent": 0.00784,
+      "MDVP_Shimmer": 0.04374,
+      "MDVP_PPQ": 0.0045,
+      "NHR": 0.03708,
+      "HNR": 20.655,
+      "MDVP_DDP": 0.00481,
+      "spread1": -5.16132,
+      "PPE": 0.74544
+    },
+    "result": {
+      "prediction": "Voice Characteristics Suggest Potential Risk",
+      "confidence": "85.00%",
+      "risk_score": 0.85,
+      "class": 1
+    }
+  }
+]
